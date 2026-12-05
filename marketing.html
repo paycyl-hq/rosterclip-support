@@ -1,313 +1,162 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>RosterClip — AI Shift Calendar</title>
-  <meta name="description" content="Snap a photo of your work roster. RosterClip's AI reads it and syncs your shifts directly to Apple Calendar — in one tap." />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <style>
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
-    :root {
-      --bg: #0a0a0f;
-      --surface: rgba(255,255,255,0.04);
-      --border: rgba(255,255,255,0.08);
-      --purple: #7c5cfc;
-      --purple-soft: rgba(124,92,252,0.15);
-      --text: #f0f0f5;
-      --muted: rgba(240,240,245,0.5);
-    }
-
-    body {
-      font-family: 'Inter', -apple-system, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      padding: 0 20px;
-      -webkit-font-smoothing: antialiased;
-    }
-
-    /* Ambient glow */
-    body::before {
-      content: '';
-      position: fixed;
-      top: -200px;
-      left: 50%;
-      transform: translateX(-50%);
-      width: 600px;
-      height: 600px;
-      background: radial-gradient(circle, rgba(124,92,252,0.18) 0%, transparent 70%);
-      pointer-events: none;
-      z-index: 0;
-    }
-
-    main {
-      position: relative;
-      z-index: 1;
-      width: 100%;
-      max-width: 560px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 48px;
-      padding: 80px 0 60px;
-    }
-
-    /* Hero */
-    .hero {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 20px;
-      text-align: center;
-    }
-
-    .icon {
-      width: 80px;
-      height: 80px;
-      border-radius: 20px;
-      background: linear-gradient(135deg, #7c5cfc, #4f8ef7);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 36px;
-      box-shadow: 0 0 40px rgba(124,92,252,0.4);
-    }
-
-    .badge {
-      font-size: 11px;
-      font-weight: 600;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-      color: var(--purple);
-      background: var(--purple-soft);
-      border: 1px solid rgba(124,92,252,0.3);
-      padding: 4px 12px;
-      border-radius: 99px;
-    }
-
-    h1 {
-      font-size: clamp(28px, 6vw, 38px);
-      font-weight: 700;
-      line-height: 1.15;
-      letter-spacing: -0.02em;
-    }
-
-    h1 span {
-      background: linear-gradient(90deg, #7c5cfc, #4f8ef7);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      background-clip: text;
-    }
-
-    .sub {
-      font-size: 16px;
-      color: var(--muted);
-      line-height: 1.6;
-      max-width: 420px;
-    }
-
-    /* App Store button */
-    .cta {
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
-      background: #fff;
-      color: #000;
-      padding: 13px 24px;
-      border-radius: 14px;
-      text-decoration: none;
-      font-weight: 600;
-      font-size: 15px;
-      transition: opacity 0.2s, transform 0.2s;
-    }
-
-    .cta:hover { opacity: 0.88; transform: translateY(-1px); }
-
-    .cta svg { flex-shrink: 0; }
-
-    /* Features */
-    .features {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-      width: 100%;
-    }
-
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 20px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      backdrop-filter: blur(12px);
-    }
-
-    .card-icon {
-      font-size: 22px;
-      line-height: 1;
-    }
-
-    .card h3 {
-      font-size: 14px;
-      font-weight: 600;
-      color: var(--text);
-    }
-
-    .card p {
-      font-size: 13px;
-      color: var(--muted);
-      line-height: 1.5;
-    }
-
-    /* Steps */
-    .steps {
-      width: 100%;
-      display: flex;
-      flex-direction: column;
-      gap: 0;
-    }
-
-    .step {
-      display: flex;
-      align-items: flex-start;
-      gap: 16px;
-      padding: 16px 0;
-      border-bottom: 1px solid var(--border);
-    }
-
-    .step:last-child { border-bottom: none; }
-
-    .step-num {
-      width: 28px;
-      height: 28px;
-      border-radius: 50%;
-      background: var(--purple-soft);
-      border: 1px solid rgba(124,92,252,0.3);
-      color: var(--purple);
-      font-size: 13px;
-      font-weight: 700;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-      margin-top: 1px;
-    }
-
-    .step-text h4 { font-size: 14px; font-weight: 600; margin-bottom: 2px; }
-    .step-text p { font-size: 13px; color: var(--muted); line-height: 1.5; }
-
-    /* Footer */
-    footer {
-      position: relative;
-      z-index: 1;
-      padding: 0 0 40px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 10px;
-    }
-
-    footer a {
-      font-size: 12px;
-      color: var(--muted);
-      text-decoration: none;
-    }
-
-    footer a:hover { color: var(--text); }
-
-    footer p {
-      font-size: 12px;
-      color: rgba(240,240,245,0.25);
-    }
-
-    @media (max-width: 400px) {
-      .features { grid-template-columns: 1fr; }
-    }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RosterClip: AI Shift Calendar, Paycheck &amp; Smart Alarms for iPhone</title>
+<meta name="description" content="Scan printed or screenshot work schedules into Apple Calendar in seconds. Live net paycheck &amp; overtime auditor, Focus-bypass shift alarms, Lock Screen widgets, zero ads, no account.">
+<link rel="canonical" href="https://paycyl-hq.github.io/rosterclip-support/marketing.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="RosterClip: AI Shift Calendar, Paycheck &amp; Smart Alarms">
+<meta property="og:description" content="Snap any printed shift schedule and sync to Apple Calendar in 3 seconds. Built for nurses, FIFO, retail &amp; rotating shift workers. 100% ad-free.">
+<meta property="og:url" content="https://paycyl-hq.github.io/rosterclip-support/marketing.html">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "RosterClip: Shift Calendar", "operatingSystem": "iOS 16.4+", "applicationCategory": "ProductivityApplication", "softwareVersion": "2.0.1", "url": "https://paycyl-hq.github.io/rosterclip-support/marketing.html", "downloadUrl": "https://apps.apple.com/us/app/shift-work-calendar-photo-ai/id6795643339", "author": {"@type": "Organization", "name": "Paycyl HQ", "url": "https://paycyl-hq.github.io/"}, "offers": [{"@type": "Offer", "name": "Starter (1 Free AI Scan + Full Apple Calendar Sync)", "price": "0", "priceCurrency": "USD"}, {"@type": "Offer", "name": "RosterClip PRO Monthly", "price": "4.99", "priceCurrency": "USD"}, {"@type": "Offer", "name": "RosterClip PRO Yearly (7-Day Trial)", "price": "14.99", "priceCurrency": "USD"}, {"@type": "Offer", "name": "RosterClip PRO Lifetime", "price": "39.99", "priceCurrency": "USD"}], "description": "Scan printed or screenshot work schedules with AI name isolation, sync directly to Apple Calendar, track net paycheck and overtime differentials, and arm Focus-bypass smart shift alarms with zero ads."}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "How does RosterClip scan a multi-staff work schedule into Apple Calendar?", "acceptedAnswer": {"@type": "Answer", "text": "Snap a photo of any printed roster or upload a screenshot from Photos. Enter your name once and RosterClip's AI isolates only your day, swing, night shifts, and days off. Review or edit times, then sync directly to a dedicated 'Work Shifts' Apple Calendar with duplicate protection and 1-tap Undo."}}, {"@type": "Question", "name": "Are my schedule photos stored on external servers?", "acceptedAnswer": {"@type": "Answer", "text": "No. RosterClip requires no account or login. Your shift history, hourly rate, and alarms are stored locally on your iPhone. Schedule images are processed ephemerally by AI strictly for shift extraction and are never stored on external servers."}}, {"@type": "Question", "name": "How much does RosterClip cost and is there a Lifetime option?", "acceptedAnswer": {"@type": "Answer", "text": "Your first full AI schedule scan and complete Apple Calendar sync are included free with zero ads. RosterClip PRO is $4.99/month, $14.99/year (with a 7-day free trial), or a $39.99 one-time Lifetime Pass."}}, {"@type": "Question", "name": "Do RosterClip smart shift alarms ring on days off or bypass Focus mode?", "acceptedAnswer": {"@type": "Answer", "text": "RosterClip sets separate wake-up lead times for Day, Swing, and Night shifts, uses iOS Time-Sensitive notifications to break through Focus modes, includes a +15-minute backup safety alert, and stays automatically silent on days off."}}, {"@type": "Question", "name": "Does RosterClip calculate overtime, night differentials, and missed meal breaks?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. The Live Net Paycheck & Overtime Estimator supports weekly, bi-weekly, and monthly pay cycles, night and weekend differentials (% or flat), 1.5x off-day overtime, missed meal-break recovery, and plain-text payroll audit summaries."}}]}</script>
+<style>
+:root { --bg:#0B1224; --surface:#121C36; --card:#172342; --ink:#F8FAFC; --muted:#94A3B8; --accent:#38BDF8; --accent2:#818CF8; --ok:#34D399; --border:#243256; }
+* { box-sizing:border-box; }
+body { margin:0; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Inter,Roboto,sans-serif; background:var(--bg); color:var(--ink); line-height:1.6; }
+.wrap { max-width:980px; margin:0 auto; padding:40px 20px 80px; }
+header { text-align:center; padding:32px 0 44px; border-bottom:1px solid var(--border); }
+.pill { display:inline-block; padding:6px 14px; border-radius:999px; background:rgba(56,189,248,.12); color:var(--accent); font-size:13px; font-weight:600; letter-spacing:.03em; }
+h1 { font-size:clamp(32px,5vw,48px); line-height:1.12; margin:16px auto 14px; max-width:18ch; }
+.sub { color:var(--muted); font-size:18px; max-width:60ch; margin:0 auto 26px; }
+.cta { display:inline-block; padding:14px 26px; border-radius:12px; background:linear-gradient(135deg,var(--accent),var(--accent2)); color:#06101F; font-weight:700; text-decoration:none; font-size:16px; }
+.cta-sec { display:inline-block; margin-left:12px; padding:14px 20px; border-radius:12px; border:1px solid var(--border); color:var(--ink); text-decoration:none; font-size:15px; }
+h2 { font-size:26px; margin:52px 0 18px; }
+.grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:18px; }
+.box { background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:22px; }
+.box h3 { margin:0 0 8px; font-size:18px; color:var(--ink); }
+.box p { margin:0; color:var(--muted); font-size:15px; }
+.tbl-wrap { overflow-x:auto; background:var(--surface); border:1px solid var(--border); border-radius:14px; }
+table { width:100%; border-collapse:collapse; font-size:14px; }
+th,td { padding:13px 14px; text-align:left; border-bottom:1px solid var(--border); }
+th { color:var(--accent); font-weight:600; white-space:nowrap; }
+td { color:#E2E8F0; }
+tr:last-child td { border-bottom:none; }
+.ok { color:var(--ok); font-weight:600; }
+details { background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:16px 18px; margin-bottom:12px; }
+summary { font-weight:600; cursor:pointer; color:var(--ink); }
+details p { margin:10px 0 0; color:var(--muted); font-size:15px; }
+footer { margin-top:56px; padding-top:24px; border-top:1px solid var(--border); color:var(--muted); font-size:14px; display:flex; flex-wrap:wrap; justify-content:space-between; gap:12px; }
+footer a { color:var(--accent); text-decoration:none; }
+</style>
 </head>
 <body>
-  <main>
-    <div class="hero">
-      <div class="icon">📋</div>
-      <span class="badge">Available on the App Store</span>
-      <h1>Your shift roster,<br /><span>synced automatically.</span></h1>
-      <p class="sub">Snap a photo of your work schedule. RosterClip's AI reads it and adds your exact shifts to Apple Calendar — in one tap.</p>
-      <a class="cta" href="https://apps.apple.com/us/app/rosterclip-shift-calendar-ai/id6795643339" target="_blank" rel="noopener">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="black"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.8-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z"/></svg>
-        Download on the App Store
-      </a>
+<div class="wrap">
+  <header>
+    <span class="pill">ROSTERCLIP v2.0.1 · iOS 16.4+ · 100% AD-FREE</span>
+    <h1>Snap Any Work Schedule. Sync to Apple Calendar in Seconds.</h1>
+    <p class="sub">AI schedule scanner with multi-staff name isolation, live net paycheck &amp; overtime auditor, Focus-bypass smart shift alarms, and Lock Screen widgets—zero ads, zero accounts.</p>
+    <div>
+      <a class="cta" href="https://apps.apple.com/us/app/shift-work-calendar-photo-ai/id6795643339">Download on the App Store</a>
+      <a class="cta-sec" href="https://paycyl-hq.github.io/rosterclip-support/">Support &amp; Privacy</a>
     </div>
+  </header>
 
-    <div class="features">
-      <div class="card">
-        <div class="card-icon">📸</div>
-        <h3>Snap &amp; Done</h3>
-        <p>Photo or PDF — AI reads any roster format instantly.</p>
+  <section>
+    <h2>Built for Rotating Shift Workers</h2>
+    <div class="grid">
+      <div class="box">
+        <h3>AI Photo &amp; Screenshot Scanner</h3>
+        <p>Capture printed ward rosters, breakroom schedules, or gallery screenshots. Enter your name once—AI extracts only your Day, Swing, Night shifts, and days off.</p>
       </div>
-      <div class="card">
-        <div class="card-icon">🔒</div>
-        <h3>100% Private</h3>
-        <p>Processed on-device. Your schedule never leaves your phone.</p>
+      <div class="box">
+        <h3>Dedicated Apple Calendar &amp; 1-Tap Undo</h3>
+        <p>Keep personal plans clean by syncing into a dedicated &ldquo;Work Shifts&rdquo; Apple Calendar with duplicate protection and 1-tap Undo from History.</p>
       </div>
-      <div class="card">
-        <div class="card-icon">📅</div>
-        <h3>Native Calendar</h3>
-        <p>Syncs directly to Apple Calendar with automatic reminders.</p>
+      <div class="box">
+        <h3>Live Net Paycheck &amp; Overtime Auditor</h3>
+        <p>Track weekly, bi-weekly, or monthly net take-home pay with night/weekend differentials (% or flat), 1.5x off-day OT, and missed meal-break recovery.</p>
       </div>
-      <div class="card">
-        <div class="card-icon">🤖</div>
-        <h3>Any Format</h3>
-        <p>Handwriting, grids, 24h time, any language — AI handles it.</p>
+      <div class="box">
+        <h3>Smart Shift Alarms (Silent on Days Off)</h3>
+        <p>Set separate wake-up lead times per shift type using iOS Time-Sensitive alerts to break through Focus modes, plus a +15m backup safety alert.</p>
+      </div>
+      <div class="box">
+        <h3>Home &amp; Lock Screen Widgets</h3>
+        <p>See your Next Shift countdown on your Lock Screen and a color-coded 7-day shift &amp; pay strip on your Home Screen, refreshed automatically at midnight.</p>
+      </div>
+      <div class="box">
+        <h3>Private &amp; Local-First Architecture</h3>
+        <p>No account or login required. Shift history, pay rates, and alarms stay stored locally on your iPhone. Schedule images are processed ephemerally by AI and never stored on external servers.</p>
       </div>
     </div>
+  </section>
 
-    <div class="steps">
-      <div class="step">
-        <div class="step-num">1</div>
-        <div class="step-text">
-          <h4>Take a photo of your roster</h4>
-          <p>Paper schedule, PDF, or screenshot — any format works.</p>
-        </div>
+  <section>
+    <h2>RosterClip vs. Supershift vs. Spoke vs. Shift2Cal (2026 Comparison)</h2>
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Feature</th>
+            <th>RosterClip (v2.0.1)</th>
+            <th>Supershift</th>
+            <th>Spoke</th>
+            <th>Shift2Cal</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>AI Photo/Screenshot Name Isolation</td><td class="ok">Yes (Multi-Staff AI)</td><td>No (Manual/Siri)</td><td>Basic Image Import</td><td>Yes</td></tr>
+          <tr><td>100% Ad-Free (Even Free Tier)</td><td class="ok">Yes (Zero Ads)</td><td>Ads in Free Tier</td><td>Ads in Free Tier</td><td>Limited Free</td></tr>
+          <tr><td>No Account / Local-First Storage</td><td class="ok">Yes (Zero Login)</td><td>Optional iCloud</td><td>Account Optional</td><td>Account / Cloud</td></tr>
+          <tr><td>Live Net Paycheck &amp; 1.5x OT Auditor</td><td class="ok">Yes (+ Missed Break)</td><td>Basic Earnings</td><td>Pay Tracking</td><td>Hours Log</td></tr>
+          <tr><td>Focus-Bypass Smart Alarms (+15m Backup)</td><td class="ok">Yes (Silent Days Off)</td><td>Smart Alarms</td><td>Reminders</td><td>Reminders</td></tr>
+          <tr><td>Annual Price (USD)</td><td class="ok">$14.99/yr (7-day trial)</td><td>$9.99/yr</td><td>$34.99/yr</td><td>~$25–$26/yr (A$38.99)</td></tr>
+          <tr><td>One-Time Lifetime Pass</td><td class="ok">$39.99 Lifetime</td><td>$39.99 Lifetime</td><td>$79.99 Pro</td><td>Subscription Only</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <h2>Transparent Pricing — Zero Ads</h2>
+    <div class="grid">
+      <div class="box">
+        <h3>Try Free First</h3>
+        <p>Includes <strong>1 full AI schedule scan</strong> and complete Apple Calendar sync on your real work schedule—100% ad-free, no credit card needed.</p>
       </div>
-      <div class="step">
-        <div class="step-num">2</div>
-        <div class="step-text">
-          <h4>Enter your name</h4>
-          <p>Type your name exactly as it appears on the schedule.</p>
-        </div>
-      </div>
-      <div class="step">
-        <div class="step-num">3</div>
-        <div class="step-text">
-          <h4>AI extracts your shifts</h4>
-          <p>Scans the grid and pulls only your hours — nothing else.</p>
-        </div>
-      </div>
-      <div class="step">
-        <div class="step-num">4</div>
-        <div class="step-text">
-          <h4>Save to calendar</h4>
-          <p>One tap. Full month added with reminders included.</p>
-        </div>
+      <div class="box">
+        <h3>RosterClip PRO</h3>
+        <p><strong>$4.99/mo</strong> · <strong>$14.99/yr</strong> (7-day free trial) · <strong>$39.99 Lifetime</strong>. Unlocks up to 50 AI scans/mo on recurring plans, Paycheck Auditor, Smart Shift Alarms, Live Pay Widgets, Dedicated Work Calendar &amp; 1-Tap Undo.</p>
       </div>
     </div>
-  </main>
+  </section>
+
+  <section id="faq">
+    <h2>Frequently Asked Questions</h2>
+    <details open>
+      <summary>How does RosterClip scan a multi-staff work schedule into Apple Calendar?</summary>
+      <p>Snap a photo of your printed schedule or upload a screenshot from Photos. Enter your name once and RosterClip&rsquo;s AI isolates only your shifts, overnight hours, and days off. Review or edit times, then sync straight into a dedicated &ldquo;Work Shifts&rdquo; Apple Calendar with duplicate protection and 1-tap Undo.</p>
+    </details>
+    <details>
+      <summary>Are my schedule photos stored on external servers?</summary>
+      <p>No. RosterClip requires zero sign-up or cloud accounts. Your shift history, hourly rate, and alarms stay stored locally on your iPhone. Schedule images are processed ephemerally by AI strictly for shift extraction and are never stored on external servers.</p>
+    </details>
+    <details>
+      <summary>How much does RosterClip cost and is there a one-time Lifetime Pass?</summary>
+      <p>Your first full AI schedule scan and Apple Calendar sync are included free with zero ads. RosterClip PRO is $4.99/month, $14.99/year (with a 7-day free trial), or a single $39.99 Lifetime Pass with no recurring fees.</p>
+    </details>
+    <details>
+      <summary>Do smart shift alarms stay silent on days off and break through Focus mode?</summary>
+      <p>Yes. You set separate wake-up lead times for Day, Swing, and Night shifts. RosterClip uses iOS Time-Sensitive notifications to break through Focus modes, adds a +15-minute backup alert, and stays automatically silent on days off.</p>
+    </details>
+    <details>
+      <summary>Does RosterClip work with Google Calendar or Outlook?</summary>
+      <p>RosterClip syncs directly to native Apple Calendar (iOS EventKit) on iPhone, keeping your work shifts cleanly separated in a dedicated &ldquo;Work Shifts&rdquo; calendar.</p>
+    </details>
+  </section>
 
   <footer>
-    <div style="display:flex;gap:20px;">
-      <a href="https://paycyl-hq.github.io/rosterclip-support/" target="_blank">Privacy Policy</a>
-      <a href="https://paycyl-hq.github.io/rosterclip-support/" target="_blank">Support</a>
-      <a href="https://www.apple.com/legal/internet-services/itunes/dev/stdeula/" target="_blank">Terms of Use</a>
+    <div>&copy; 2026 <a href="https://paycyl-hq.github.io/">Paycyl HQ</a> · Independent iOS App Studio</div>
+    <div>
+      <a href="https://paycyl-hq.github.io/rosterclip-support/">Support &amp; Privacy Policy</a> &middot;
+      <a href="https://www.apple.com/legal/internet-services/itunes/dev/stdeula/">Terms (EULA)</a> &middot;
+      <a href="mailto:abonnenapp@gmail.com">abonnenapp@gmail.com</a>
     </div>
-    <p>© 2026 RosterClip. All rights reserved.</p>
   </footer>
+</div>
 </body>
 </html>
